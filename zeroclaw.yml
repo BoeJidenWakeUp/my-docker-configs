@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  zeroclaw:
+    image: ghcr.io/zeroclaw-labs/zeroclaw:latest
+    container_name: zeroclaw-v1
+    restart: unless-stopped
+    environment:
+      - API_KEY=${API_KEY}           # Your OpenRouter or Anthropic Key
+      - PROVIDER=openrouter         # Tells ZeroClaw who to talk to
+      - ZEROCLAW_ALLOW_PUBLIC_BIND=true
+      - ZEROCLAW_GATEWAY_PORT=42617
+    volumes:
+      - zeroclaw-data:/zeroclaw-data
+    ports:
+      - "42617:42617"               # Default ZeroClaw port
+    deploy:
+      resources:
+        limits:
+          memory: 1G                # ZeroClaw is tiny; 1GB is overkill but safe
+    networks:
+      - agent-network               # Joining the same network as AgentZero!
+
+volumes:
+  zeroclaw-data:
+
+networks:
+  agent-network:
+    external: true                  # Connects to the network AgentZero created
