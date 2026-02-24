@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  openclaw:
+    image: olegselajev241/openclaw-dmr:latest  # The stable 2026 image for VPS
+    container_name: openclaw-main
+    restart: unless-stopped
+    ports:
+      - "18789:18789"  # Default OpenClaw dashboard port
+    environment:
+      # These will be prompted in Hostinger during deployment
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - OPENCLAW_GATEWAY_TOKEN=${OPENCLAW_GATEWAY_TOKEN} # Your dashboard password
+    volumes:
+      - ./openclaw_data:/app/.openclaw   # Stores your keys and memory
+      - ./openclaw_workspace:/app/workspace # The agent's playground
+    deploy:
+      resources:
+        limits:
+          memory: 2G  # OpenClaw is efficient; 2GB is plenty for the "Lobster"
+    networks:
+      - agent-network
+
+networks:
+  agent-network:
+    name: ai-agent-mesh
+    driver: bridge
