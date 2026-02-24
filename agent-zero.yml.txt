@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  agent-zero:
+    image: frdel/agent-zero:latest
+    container_name: agent-zero-v1
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./memory:/a0/memory     # This is where the agent's "long-term memory" lives
+      - ./work_dir:/a0/work_dir # This is where the agent creates/edits files
+      - ./conf:/a0/conf         # This is where your custom agent settings live
+    environment:
+      # These keys will be requested by Hostinger when you deploy
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+    deploy:
+      resources:
+        limits:
+          memory: 4G  # Giving the agent a 4GB "Brain" for high-performance reasoning
+          cpus: '2.0' # Reserving 2 of your 4 CPU cores specifically for this agent
+    restart: unless-stopped
+
+networks:
+  default:
+    name: agent-network
